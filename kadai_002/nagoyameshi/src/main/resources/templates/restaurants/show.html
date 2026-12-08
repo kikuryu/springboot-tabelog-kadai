@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}">
+    <title th:text="${restaurant.name} + ' - NAGOYAMESHI'"></title>
+</head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="badge bg-warning text-dark mb-1" th:text="${restaurant.category.name}">カテゴリ</span>
+                                <h2 class="fw-bold mb-0" th:text="${restaurant.name}">店舗名</h2>
+                            </div>
+                            <div sec:authorize="hasRole('PAID')">
+                                <form th:if="${isFavorite}" th:action="@{/restaurants/{id}/favorites/delete(id=${restaurant.id})}" method="post">
+                                    <button class="btn btn-outline-danger"><i class="bi bi-heart-fill me-1"></i>お気に入り解除</button>
+                                </form>
+                                <form th:unless="${isFavorite}" th:action="@{/restaurants/{id}/favorites/create(id=${restaurant.id})}" method="post">
+                                    <button class="btn btn-outline-secondary"><i class="bi bi-heart me-1"></i>お気に入りに追加</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center mb-4" style="height: 350px;">
+                            <i class="bi bi-shop fs-1"></i>
+                        </div>
+
+                        <p class="lead" th:text="${restaurant.description}">説明文</p>
+
+                        <table class="table table-bordered mt-4">
+                            <tr><th>予算</th><td><span th:text="${restaurant.lowestPrice}"></span>円 〜 <span th:text="${restaurant.highestPrice}"></span>円</td></tr>
+                            <tr><th>営業時間</th><td><span th:text="${restaurant.openingTime}"></span> 〜 <span th:text="${restaurant.closingTime}"></span></td></tr>
+                            <tr><th>座席数</th><td><span th:text="${restaurant.seatingCapacity}"></span>席</td></tr>
+                            <tr><th>郵便番号</th><td th:text="${restaurant.postalCode}"></td></tr>
+                            <tr><th>住所</th><td th:text="${restaurant.address}"></td></tr>
+                        </table>
+                    </div>
+
+                    <!-- レビューセクション -->
+                    <div class="card shadow-sm p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="fw-bold mb-0"><i class="bi bi-chat-left-text me-2"></i>レビュー</h4>
+                            <div sec:authorize="hasRole('PAID')">
+                                <a th:unless="${hasUserReviewed}" th:href="@{/restaurants/{id}/reviews/register(id=${restaurant.id})}" class="btn btn-sm btn-primary">レビューを書く</a>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(reviews)}" class="text-muted text-center py-4">まだレビューがありません。</div>
+                        <div th:each="rev : ${reviews}" class="border-bottom py-3">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold" th:text="${rev.user.name}">投稿者</span>
+                                <span class="star-rating">
+                                    <i class="bi bi-star-fill text-warning" th:each="i : ${#numbers.sequence(1, rev.score)}"></i>
+                                </span>
+                            </div>
+                            <p class="mt-2 mb-0" th:text="${rev.content}">コメント</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 予約サイドバー -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm p-4 sticky-top" style="top: 80px;">
+                        <h4 class="fw-bold mb-3"><i class="bi bi-calendar-event me-2"></i>席を予約する</h4>
+                        <div sec:authorize="hasRole('PAID')">
+                            <form th:action="@{/restaurants/{id}/reservations/create(id=${restaurant.id})}" method="post" th:object="${reservationInputForm}">
+                                <div class="mb-3">
+                                    <label class="form-label">予約日</label>
+                                    <input type="date" th:field="*{reservationDate}" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">予約時間</label>
+                                    <input type="time" th:field="*{reservationTime}" class="form-control" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">人数</label>
+                                    <input type="number" th:field="*{numberOfPeople}" min="1" class="form-control" placeholder="1" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">予約を確定する</button>
+                            </form>
+                        </div>
+                        <div sec:authorize="hasRole('GENERAL')" class="text-center py-3">
+                            <p class="text-muted small">店舗予約は有料会員限定機能です。</p>
+                            <a th:href="@{/subscription/register}" class="btn btn-warning w-100 fw-bold">有料会員に登録する</a>
+                        </div>
+                        <div sec:authorize="isAnonymous()" class="text-center py-3">
+                            <p class="text-muted small">予約には会員ログインが必要です。</p>
+                            <a th:href="@{/login}" class="btn btn-outline-primary w-100">ログイン</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+    <div th:replace="~{fragment :: scripts}"></div>
+</body>
+</html>

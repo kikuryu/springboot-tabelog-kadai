@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>店舗管理 - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5">
+        <div class="container card p-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0 text-danger"><i class="bi bi-gear-fill me-2"></i>管理者用 店舗管理</h3>
+                <a th:href="@{/admin/restaurants/register}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>新規店舗登録</a>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>店舗名</th><th>カテゴリ</th><th>予算</th><th>郵便番号</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="res : ${restaurantPage}">
+                        <td th:text="${res.id}"></td>
+                        <td class="fw-bold" th:text="${res.name}"></td>
+                        <td><span class="badge bg-secondary" th:text="${res.category.name}"></span></td>
+                        <td><span th:text="${res.lowestPrice}"></span>〜<span th:text="${res.highestPrice}"></span>円</td>
+                        <td th:text="${res.postalCode}"></td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/admin/restaurants/{id}/edit(id=${res.id})}" class="btn btn-sm btn-outline-primary">編集</a>
+                                <form th:action="@{/admin/restaurants/{id}/delete(id=${res.id})}" method="post">
+                                    <button class="btn btn-sm btn-outline-danger">削除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+</body></html>
