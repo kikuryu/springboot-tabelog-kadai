@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>予約一覧 - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5">
+        <div class="container card p-4 shadow-sm">
+            <h3 class="fw-bold mb-4">予約一覧</h3>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${#lists.isEmpty(reservationPage.content)}" class="text-center py-4 text-muted">現在予約はありません。</div>
+            <table th:unless="${#lists.isEmpty(reservationPage.content)}" class="table">
+                <thead><tr><th>店舗名</th><th>予約日</th><th>予約時間</th><th>人数</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="res : ${reservationPage}">
+                        <td class="fw-bold" th:text="${res.restaurant.name}"></td>
+                        <td th:text="${res.reservationDate}"></td>
+                        <td th:text="${res.reservationTime}"></td>
+                        <td><span th:text="${res.numberOfPeople}"></span>名</td>
+                        <td>
+                            <form th:action="@{/reservations/{id}/delete(id=${res.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-danger">キャンセル</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+</body></html>

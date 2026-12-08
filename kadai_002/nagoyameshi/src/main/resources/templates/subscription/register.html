@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>有料会員登録 - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5"><div class="container card p-4 shadow-sm text-center" style="max-width: 500px;">
+        <h3 class="fw-bold mb-3 text-warning"><i class="bi bi-star-fill me-2"></i>有料会員プラン</h3>
+        <p class="lead fw-bold mb-4">月額 300円（税込）</p>
+        <ul class="list-unstyled text-start mb-4 bg-light p-3 rounded">
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>店舗のオンライン来店予約</li>
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>口コミ・レビュー投稿と閲覧</li>
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>お気に入り店舗の保存</li>
+        </ul>
+        <a th:href="@{/subscription/success}" class="btn btn-warning btn-lg w-100 fw-bold">決済して有料会員になる</a>
+        <p class="small text-muted mt-2">※テスト環境用のシミュレーション決済です。</p>
+    </div></main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+</body></html>
