@@ -31,6 +31,9 @@ public class UserController {
     @GetMapping
     public String index(@AuthenticationPrincipal UserDetailsImpl userDetailsImpl, Model model) {
         User user = userRepository.findById(userDetailsImpl.getUser().getId()).orElse(null);
+        if (user != null) {
+            userService.refreshAuthentication(user);
+        }
         model.addAttribute("user", user);
         return "user/index";
     }
@@ -50,7 +53,10 @@ public class UserController {
                          @AuthenticationPrincipal UserDetailsImpl userDetailsImpl,
                          RedirectAttributes redirectAttributes) {
         User user = userRepository.findById(userDetailsImpl.getUser().getId()).orElse(null);
-        if (user != null && !user.getEmail().equals(userEditForm.getEmail()) && userService.isEmailRegistered(userEditForm.getEmail())) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        if (!user.getEmail().equals(userEditForm.getEmail()) && userService.isEmailRegistered(userEditForm.getEmail())) {
             FieldError fieldError = new FieldError(bindingResult.getObjectName(), "email", "すでに登録済みのメールアドレスです。");
             bindingResult.addError(fieldError);
         }
@@ -60,6 +66,8 @@ public class UserController {
         }
 
         userService.update(userEditForm, user);
+        User updatedUser = userRepository.findById(user.getId()).orElse(user);
+        userService.refreshAuthentication(updatedUser);
         redirectAttributes.addFlashAttribute("successMessage", "会員情報を更新しました。");
         return "redirect:/user";
     }

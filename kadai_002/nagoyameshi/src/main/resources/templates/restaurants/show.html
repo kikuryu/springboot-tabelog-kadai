@@ -7,6 +7,8 @@
     <nav th:replace="~{fragment :: header}"></nav>
     <main class="py-5">
         <div class="container">
+            <div th:if="${successMessage}" class="alert alert-success mb-4" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger mb-4" th:text="${errorMessage}"></div>
             <div class="row g-4">
                 <div class="col-lg-8">
                     <div class="card shadow-sm p-4 mb-4">
@@ -50,11 +52,19 @@
                         </div>
                         <div th:if="${#lists.isEmpty(reviews)}" class="text-muted text-center py-4">まだレビューがありません。</div>
                         <div th:each="rev : ${reviews}" class="border-bottom py-3">
-                            <div class="d-flex justify-content-between">
+                            <div class="d-flex justify-content-between align-items-center">
                                 <span class="fw-bold" th:text="${rev.user.name}">投稿者</span>
-                                <span class="star-rating">
-                                    <i class="bi bi-star-fill text-warning" th:each="i : ${#numbers.sequence(1, rev.score)}"></i>
-                                </span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="star-rating">
+                                        <i class="bi bi-star-fill text-warning" th:each="i : ${#numbers.sequence(1, rev.score)}"></i>
+                                    </span>
+                                    <div th:if="${loginUserId != null && loginUserId == rev.user.id}" sec:authorize="hasRole('PAID')" class="d-flex gap-1 ms-2">
+                                        <a th:href="@{/restaurants/{restaurantId}/reviews/{reviewId}/edit(restaurantId=${restaurant.id}, reviewId=${rev.id})}" class="btn btn-sm btn-outline-primary">編集</a>
+                                        <form th:action="@{/restaurants/{restaurantId}/reviews/{reviewId}/delete(restaurantId=${restaurant.id}, reviewId=${rev.id})}" method="post" onsubmit="return confirm('このレビューを削除してもよろしいですか？');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
                             <p class="mt-2 mb-0" th:text="${rev.content}">コメント</p>
                         </div>

@@ -27,7 +27,8 @@ public class AdminUserController {
                         Model model) {
         Page<User> userPage;
         if (keyword != null && !keyword.isEmpty()) {
-            userPage = userRepository.findByNameLikeOrFuriganaLike("%" + keyword + "%", "%" + keyword + "%", pageable);
+            String likeKeyword = "%" + keyword + "%";
+            userPage = userRepository.findByNameLikeOrFuriganaLikeOrEmailLike(likeKeyword, likeKeyword, likeKeyword, pageable);
         } else {
             userPage = userRepository.findAll(pageable);
         }

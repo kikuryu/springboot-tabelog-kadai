@@ -28,8 +28,22 @@ public class ReviewController {
     }
 
     @GetMapping("/register")
-    public String register(@PathVariable(name = "restaurantId") Integer restaurantId, Model model) {
+    public String register(@PathVariable(name = "restaurantId") Integer restaurantId,
+                           @AuthenticationPrincipal UserDetailsImpl userDetailsImpl,
+                           RedirectAttributes redirectAttributes,
+                           Model model) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+        if (restaurant == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "店舗が存在しません。");
+            return "redirect:/restaurants";
+        }
+
+        User user = userDetailsImpl.getUser();
+        if (reviewRepository.existsByRestaurantAndUser(restaurant, user)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "この店舗にはすでにレビューを投稿済みです。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
         model.addAttribute("restaurant", restaurant);
         model.addAttribute("reviewForm", new ReviewForm());
         return "reviews/register";
@@ -43,22 +57,113 @@ public class ReviewController {
                          RedirectAttributes redirectAttributes,
                          Model model) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+        if (restaurant == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "店舗が存在しません。");
+            return "redirect:/restaurants";
+        }
+
+        User user = userDetailsImpl.getUser();
+        if (reviewRepository.existsByRestaurantAndUser(restaurant, user)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "この店舗にはすでにレビューを投稿済みです。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("restaurant", restaurant);
             return "reviews/register";
         }
 
-        reviewService.create(form, restaurant, userDetailsImpl.getUser());
+        reviewService.create(form, restaurant, user);
         redirectAttributes.addFlashAttribute("successMessage", "レビューを投稿しました。");
+        return "redirect:/restaurants/" + restaurantId;
+    }
+
+    @GetMapping("/{reviewId}/edit")
+    public String edit(@PathVariable(name = "restaurantId") Integer restaurantId,
+                       @PathVariable(name = "reviewId") Integer reviewId,
+                       @AuthenticationPrincipal UserDetailsImpl userDetailsImpl,
+                       RedirectAttributes redirectAttributes,
+                       Model model) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+        if (restaurant == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "店舗が存在しません。");
+            return "redirect:/restaurants";
+        }
+
+        Review review = reviewRepository.findById(reviewId).orElse(null);
+        if (review == null || !review.getRestaurant().getId().equals(restaurantId)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "指定されたレビューが見つかりません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        if (!review.getUser().getId().equals(userDetailsImpl.getUser().getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "他のユーザーのレビューは編集できません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        ReviewForm form = new ReviewForm();
+        form.setScore(review.getScore());
+        form.setContent(review.getContent());
+
+        model.addAttribute("restaurant", restaurant);
+        model.addAttribute("review", review);
+        model.addAttribute("reviewForm", form);
+        return "reviews/edit";
+    }
+
+    @PostMapping("/{reviewId}/update")
+    public String update(@PathVariable(name = "restaurantId") Integer restaurantId,
+                         @PathVariable(name = "reviewId") Integer reviewId,
+                         @ModelAttribute @Validated ReviewForm form,
+                         BindingResult bindingResult,
+                         @AuthenticationPrincipal UserDetailsImpl userDetailsImpl,
+                         RedirectAttributes redirectAttributes,
+                         Model model) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+        if (restaurant == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "店舗が存在しません。");
+            return "redirect:/restaurants";
+        }
+
+        Review review = reviewRepository.findById(reviewId).orElse(null);
+        if (review == null || !review.getRestaurant().getId().equals(restaurantId)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "指定されたレビューが見つかりません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        if (!review.getUser().getId().equals(userDetailsImpl.getUser().getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "他のユーザーのレビューは編集できません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("restaurant", restaurant);
+            model.addAttribute("review", review);
+            return "reviews/edit";
+        }
+
+        reviewService.update(form, review);
+        redirectAttributes.addFlashAttribute("successMessage", "レビューを更新しました。");
         return "redirect:/restaurants/" + restaurantId;
     }
 
     @PostMapping("/{reviewId}/delete")
     public String delete(@PathVariable(name = "restaurantId") Integer restaurantId,
                          @PathVariable(name = "reviewId") Integer reviewId,
+                         @AuthenticationPrincipal UserDetailsImpl userDetailsImpl,
                          RedirectAttributes redirectAttributes) {
-        reviewRepository.deleteById(reviewId);
+        Review review = reviewRepository.findById(reviewId).orElse(null);
+        if (review == null || !review.getRestaurant().getId().equals(restaurantId)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "指定されたレビューが見つかりません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        if (!review.getUser().getId().equals(userDetailsImpl.getUser().getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "他のユーザーのレビューは削除できません。");
+            return "redirect:/restaurants/" + restaurantId;
+        }
+
+        reviewRepository.delete(review);
         redirectAttributes.addFlashAttribute("successMessage", "レビューを削除しました。");
         return "redirect:/restaurants/" + restaurantId;
     }

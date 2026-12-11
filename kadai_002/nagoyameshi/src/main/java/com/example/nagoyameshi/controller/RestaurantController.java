@@ -71,17 +71,20 @@ public class RestaurantController {
         List<Review> reviews = reviewRepository.findByRestaurantOrderByCreatedAtDesc(restaurant);
         boolean isFavorite = false;
         boolean hasUserReviewed = false;
+        Integer loginUserId = null;
 
         if (userDetailsImpl != null) {
             User user = userDetailsImpl.getUser();
+            loginUserId = user.getId();
             isFavorite = favoriteService.isFavorite(restaurant, user);
-            hasUserReviewed = reviewRepository.findByRestaurantAndUser(restaurant, user) != null;
+            hasUserReviewed = reviewRepository.existsByRestaurantAndUser(restaurant, user);
         }
 
         model.addAttribute("restaurant", restaurant);
         model.addAttribute("reviews", reviews);
         model.addAttribute("isFavorite", isFavorite);
         model.addAttribute("hasUserReviewed", hasUserReviewed);
+        model.addAttribute("loginUserId", loginUserId);
         model.addAttribute("reservationInputForm", new ReservationInputForm());
 
         return "restaurants/show";

@@ -12,4 +12,5 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     List<Review> findByRestaurantOrderByCreatedAtDesc(Restaurant restaurant);
     Page<Review> findByRestaurantOrderByCreatedAtDesc(Restaurant restaurant, Pageable pageable);
     Review findByRestaurantAndUser(Restaurant restaurant, User user);
+    boolean existsByRestaurantAndUser(Restaurant restaurant, User user);
 }

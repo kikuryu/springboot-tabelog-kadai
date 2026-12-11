@@ -48,8 +48,8 @@ public class RestaurantService {
         restaurant.setHighestPrice(form.getHighestPrice());
         restaurant.setPostalCode(form.getPostalCode());
         restaurant.setAddress(form.getAddress());
-        restaurant.setOpeningTime(form.getOpeningTime());
-        restaurant.setClosingTime(form.getClosingTime());
+        restaurant.setOpeningTime(java.sql.Time.valueOf(form.getOpeningTime()));
+        restaurant.setClosingTime(java.sql.Time.valueOf(form.getClosingTime()));
         restaurant.setSeatingCapacity(form.getSeatingCapacity());
         restaurant.setCategory(category);
 
@@ -76,8 +76,8 @@ public class RestaurantService {
         restaurant.setHighestPrice(form.getHighestPrice());
         restaurant.setPostalCode(form.getPostalCode());
         restaurant.setAddress(form.getAddress());
-        restaurant.setOpeningTime(form.getOpeningTime());
-        restaurant.setClosingTime(form.getClosingTime());
+        restaurant.setOpeningTime(java.sql.Time.valueOf(form.getOpeningTime()));
+        restaurant.setClosingTime(java.sql.Time.valueOf(form.getClosingTime()));
         restaurant.setSeatingCapacity(form.getSeatingCapacity());
         restaurant.setCategory(category);
 

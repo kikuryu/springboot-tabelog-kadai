@@ -122,4 +122,33 @@ public class UserService {
             userRepository.save(user);
         }
     }
+
+    @Transactional
+    public void updateRoleAndStripeCustomerId(User user, String roleName, String stripeCustomerId) {
+        Role role = roleRepository.findByName(roleName);
+        if (role != null) {
+            user.setRole(role);
+        }
+        if (stripeCustomerId != null && !stripeCustomerId.isEmpty()) {
+            user.setStripeCustomerId(stripeCustomerId);
+        }
+        userRepository.save(user);
+    }
+
+    public void refreshAuthentication(User user) {
+        if (user == null) return;
+        org.springframework.security.core.Authentication currentAuth =
+            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (currentAuth == null) return;
+
+        com.example.nagoyameshi.security.UserDetailsImpl updatedUserDetails =
+            new com.example.nagoyameshi.security.UserDetailsImpl(user);
+        org.springframework.security.authentication.UsernamePasswordAuthenticationToken newAuth =
+            new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                updatedUserDetails,
+                currentAuth.getCredentials(),
+                updatedUserDetails.getAuthorities()
+            );
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(newAuth);
+    }
 }

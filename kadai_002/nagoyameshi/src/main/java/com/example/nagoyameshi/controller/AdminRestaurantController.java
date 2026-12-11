@@ -51,6 +51,9 @@ public class AdminRestaurantController {
                          BindingResult bindingResult,
                          RedirectAttributes redirectAttributes,
                          Model model) {
+        if (form.getLowestPrice() != null && form.getHighestPrice() != null && form.getLowestPrice() > form.getHighestPrice()) {
+            bindingResult.rejectValue("highestPrice", "price.range", "最高予算は最低予算以上で入力してください。");
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("categories", categoryRepository.findAll());
             return "admin/restaurants/register";
@@ -69,7 +72,7 @@ public class AdminRestaurantController {
         RestaurantEditForm form = new RestaurantEditForm(
             restaurant.getId(), restaurant.getName(), null, restaurant.getDescription(),
             restaurant.getLowestPrice(), restaurant.getHighestPrice(), restaurant.getPostalCode(),
-            restaurant.getAddress(), restaurant.getOpeningTime(), restaurant.getClosingTime(),
+            restaurant.getAddress(), restaurant.getOpeningTime().toLocalTime(), restaurant.getClosingTime().toLocalTime(),
             restaurant.getSeatingCapacity(), restaurant.getCategory().getId()
         );
 
@@ -80,11 +83,17 @@ public class AdminRestaurantController {
     }
 
     @PostMapping("/{id}/update")
-    public String update(@ModelAttribute @Validated RestaurantEditForm form,
+    public String update(@PathVariable(name = "id") Integer id,
+                         @ModelAttribute @Validated RestaurantEditForm form,
                          BindingResult bindingResult,
                          RedirectAttributes redirectAttributes,
                          Model model) {
+        form.setId(id);
+        if (form.getLowestPrice() != null && form.getHighestPrice() != null && form.getLowestPrice() > form.getHighestPrice()) {
+            bindingResult.rejectValue("highestPrice", "price.range", "最高予算は最低予算以上で入力してください。");
+        }
         if (bindingResult.hasErrors()) {
+            model.addAttribute("restaurant", restaurantRepository.findById(id).orElse(null));
             model.addAttribute("categories", categoryRepository.findAll());
             return "admin/restaurants/edit";
         }

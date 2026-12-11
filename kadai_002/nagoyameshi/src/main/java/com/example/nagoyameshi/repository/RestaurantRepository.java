@@ -10,4 +10,5 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, Integer>
     Page<Restaurant> findByNameLikeOrAddressLike(String nameKeyword, String addressKeyword, Pageable pageable);
     Page<Restaurant> findByCategory(Category category, Pageable pageable);
     Page<Restaurant> findByLowestPriceLessThanEqual(Integer price, Pageable pageable);
+    boolean existsByCategoryId(Integer categoryId);
 }

@@ -1,6 +1,7 @@
 package com.example.nagoyameshi.form;
 
-import java.sql.Time;
+import java.time.LocalTime;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -32,10 +33,12 @@ public class RestaurantRegisterForm {
     private String address;
 
     @NotNull(message = "開店時間を選択してください。")
-    private Time openingTime;
+    @DateTimeFormat(pattern = "HH:mm")
+    private LocalTime openingTime;
 
     @NotNull(message = "閉店時間を選択してください。")
-    private Time closingTime;
+    @DateTimeFormat(pattern = "HH:mm")
+    private LocalTime closingTime;
 
     @NotNull(message = "座席数を入力してください。")
     @Min(value = 1, message = "1席以上で入力してください。")

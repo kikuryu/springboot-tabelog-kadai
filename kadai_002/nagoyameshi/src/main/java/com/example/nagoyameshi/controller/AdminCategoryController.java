@@ -10,14 +10,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.nagoyameshi.entity.Category;
 import com.example.nagoyameshi.form.CategoryForm;
 import com.example.nagoyameshi.repository.CategoryRepository;
+import com.example.nagoyameshi.repository.RestaurantRepository;
 
 @Controller
 @RequestMapping("/admin/categories")
 public class AdminCategoryController {
     private final CategoryRepository categoryRepository;
+    private final RestaurantRepository restaurantRepository;
 
-    public AdminCategoryController(CategoryRepository categoryRepository) {
+    public AdminCategoryController(CategoryRepository categoryRepository, RestaurantRepository restaurantRepository) {
         this.categoryRepository = categoryRepository;
+        this.restaurantRepository = restaurantRepository;
     }
 
     @GetMapping
@@ -33,13 +36,16 @@ public class AdminCategoryController {
                          BindingResult bindingResult,
                          RedirectAttributes redirectAttributes,
                          Model model) {
+        if (form.getName() != null && categoryRepository.findByName(form.getName().trim()) != null) {
+            bindingResult.rejectValue("name", "duplicate", "同じカテゴリ名がすでに登録されています。");
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("categories", categoryRepository.findAll());
             return "admin/categories/index";
         }
 
         Category category = new Category();
-        category.setName(form.getName());
+        category.setName(form.getName().trim());
         categoryRepository.save(category);
 
         redirectAttributes.addFlashAttribute("successMessage", "カテゴリを追加しました。");
@@ -48,6 +54,17 @@ public class AdminCategoryController {
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable(name = "id") Integer id, RedirectAttributes redirectAttributes) {
+        Category category = categoryRepository.findById(id).orElse(null);
+        if (category == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "指定されたカテゴリが見つかりません。");
+            return "redirect:/admin/categories";
+        }
+
+        if (restaurantRepository.existsByCategoryId(id)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "「" + category.getName() + "」は店舗に設定されているため削除できません。");
+            return "redirect:/admin/categories";
+        }
+
         categoryRepository.deleteById(id);
         redirectAttributes.addFlashAttribute("successMessage", "カテゴリを削除しました。");
         return "redirect:/admin/categories";

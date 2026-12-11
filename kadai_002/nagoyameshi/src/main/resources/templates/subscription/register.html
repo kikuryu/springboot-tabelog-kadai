@@ -5,14 +5,21 @@
     <nav th:replace="~{fragment :: header}"></nav>
     <main class="py-5"><div class="container card p-4 shadow-sm text-center" style="max-width: 500px;">
         <h3 class="fw-bold mb-3 text-warning"><i class="bi bi-star-fill me-2"></i>有料会員プラン</h3>
+        <div th:if="${errorMessage}" class="alert alert-danger text-start" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert alert-success text-start" th:text="${successMessage}"></div>
         <p class="lead fw-bold mb-4">月額 300円（税込）</p>
         <ul class="list-unstyled text-start mb-4 bg-light p-3 rounded">
             <li><i class="bi bi-check-circle-fill text-success me-2"></i>店舗のオンライン来店予約</li>
-            <li><i class="bi bi-check-circle-fill text-success me-2"></i>口コミ・レビュー投稿と閲覧</li>
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>口コミ・レビュー投稿と編集・削除</li>
             <li><i class="bi bi-check-circle-fill text-success me-2"></i>お気に入り店舗の保存</li>
         </ul>
-        <a th:href="@{/subscription/success}" class="btn btn-warning btn-lg w-100 fw-bold">決済して有料会員になる</a>
-        <p class="small text-muted mt-2">※テスト環境用のシミュレーション決済です。</p>
+        <form th:action="@{/subscription/create}" method="post">
+            <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">
+                <i class="bi bi-credit-card me-2"></i>Stripe決済画面へ進む
+            </button>
+        </form>
+        <p class="small text-muted mt-2">Stripe Checkoutの安全な決済画面へ移動します。決済完了後、有料会員へ切り替わります。</p>
     </div></main>
     <footer th:replace="~{fragment :: footer}"></footer>
+    <div th:replace="~{fragment :: scripts}"></div>
 </body></html>
