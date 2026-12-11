@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>決済キャンセル - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5">
+        <div class="container card p-4 shadow-sm text-center" style="max-width: 500px;">
+            <h3 class="fw-bold mb-3 text-secondary"><i class="bi bi-x-circle me-2"></i>決済をキャンセルしました</h3>
+            <p class="text-muted mb-4">有料会員登録の決済手続きはキャンセルされました。課金は行われていません。</p>
+            <div class="d-grid gap-2">
+                <a th:href="@{/subscription/register}" class="btn btn-warning fw-bold">有料会員登録ページに戻る</a>
+                <a th:href="@{/user}" class="btn btn-outline-secondary">マイページに戻る</a>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+    <div th:replace="~{fragment :: scripts}"></div>
+</body></html>

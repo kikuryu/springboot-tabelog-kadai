@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>会社概要 - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5"><div class="container card p-4 shadow-sm" style="max-width: 700px;">
+        <h2 class="fw-bold mb-4">会社概要</h2>
+        <table class="table">
+            <tr><th>会社名</th><td>株式会社NAGOYAMESHI</td></tr>
+            <tr><th>代表者</th><td>侍 太郎</td></tr>
+            <tr><th>設立</th><td>2024年1月</td></tr>
+            <tr><th>所在地</th><td>愛知県名古屋市中区栄1-1-1</td></tr>
+            <tr><th>事業内容</th><td>飲食情報ポータルサイト運営・企画</td></tr>
+        </table>
+    </div></main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+</body></html>

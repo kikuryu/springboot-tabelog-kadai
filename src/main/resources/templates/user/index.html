@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>マイページ - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5"><div class="container card p-4 shadow-sm" style="max-width: 600px;">
+        <h3 class="fw-bold mb-4">会員情報（マイページ）</h3>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+        <table class="table">
+            <tr><th>会員区分</th><td><span class="badge bg-primary" th:text="${user.role.name}"></span></td></tr>
+            <tr><th>氏名</th><td th:text="${user.name}"></td></tr>
+            <tr><th>フリガナ</th><td th:text="${user.furigana}"></td></tr>
+            <tr><th>郵便番号</th><td th:text="${user.postalCode}"></td></tr>
+            <tr><th>住所</th><td th:text="${user.address}"></td></tr>
+            <tr><th>電話番号</th><td th:text="${user.phoneNumber}"></td></tr>
+            <tr><th>メールアドレス</th><td th:text="${user.email}"></td></tr>
+        </table>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a th:href="@{/user/edit}" class="btn btn-outline-primary">会員情報を編集</a>
+            <a th:if="${user.role.name == 'ROLE_GENERAL'}" th:href="@{/subscription/register}" class="btn btn-warning fw-bold">有料プランに登録</a>
+            <form th:if="${user.role.name == 'ROLE_PAID'}" th:action="@{/subscription/delete}" method="post" onsubmit="return confirm('有料プランを解約してもよろしいですか？');">
+                <button type="submit" class="btn btn-outline-danger">有料プランを解約</button>
+            </form>
+        </div>
+    </div></main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+    <div th:replace="~{fragment :: scripts}"></div>
+</body></html>

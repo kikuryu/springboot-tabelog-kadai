@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragment :: head(~{::title}, ~{::links})}"><title>店舗一覧 - NAGOYAMESHI</title></head>
+<body>
+    <nav th:replace="~{fragment :: header}"></nav>
+    <main class="py-5">
+        <div class="container">
+            <h2 class="fw-bold mb-4">店舗一覧</h2>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col" th:each="restaurant : ${restaurantPage}">
+                    <div class="card h-100 card-restaurant">
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 180px;">
+                            <i class="bi bi-shop fs-1"></i>
+                        </div>
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2" th:text="${restaurant.category.name}"></span>
+                            <h5 class="card-title fw-bold" th:text="${restaurant.name}"></h5>
+                            <p class="card-text text-danger fw-bold"><i class="bi bi-currency-yen"></i><span th:text="${restaurant.lowestPrice}"></span> 〜 <span th:text="${restaurant.highestPrice}"></span></p>
+                            <p class="card-text text-muted small"><i class="bi bi-geo-alt"></i> <span th:text="${restaurant.address}"></span></p>
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <a th:href="@{/restaurants/{id}(id=${restaurant.id})}" class="btn btn-outline-primary w-100">詳細を見る</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{fragment :: footer}"></footer>
+</body></html>

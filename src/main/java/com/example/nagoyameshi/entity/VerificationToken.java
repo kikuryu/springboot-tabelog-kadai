@@ -1,0 +1,27 @@
+package com.example.nagoyameshi.entity;
+
+import java.sql.Timestamp;
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Table(name = "verification_tokens")
+@Data
+public class VerificationToken {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @OneToOne
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
+
+    @Column(name = "token", nullable = false, unique = true)
+    private String token;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private Timestamp createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private Timestamp updatedAt;
+}
